@@ -1,10 +1,16 @@
 import hashlib
+import os
+import sys
+import threading
+import webbrowser
 import re
 import datetime
 import oracledb
 from flask import Flask, request, session, jsonify, send_from_directory
 
-app = Flask(__name__, static_folder='web', static_url_path='')
+BASE_DIR = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+WEB_DIR = os.path.join(BASE_DIR, 'web')
+app = Flask(__name__, static_folder=WEB_DIR, static_url_path='')
 app.secret_key = 'bden-semester-project-secret'
 DSN = 'localhost:1521/orclpdb'
 DB_USER, DB_PASS = 'bden', 'bden123'
@@ -136,7 +142,7 @@ def on_error(e):
 
 @app.route('/')
 def home():
-    return send_from_directory('web', 'index.html')
+    return send_from_directory(WEB_DIR, 'index.html')
 
 
 # ---------- auth ----------
@@ -373,4 +379,5 @@ if __name__ == '__main__':
     except Exception as e:
         print('Oracle connection FAILED:', e)
     print('BDEN running at http://localhost:8080')
+    threading.Timer(1.5, lambda: webbrowser.open('http://localhost:8080')).start()
     app.run(host='127.0.0.1', port=8080, debug=False)
