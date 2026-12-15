@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hospitals - BDEN Admin</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pages.css"></head><body><nav id="nav"></nav>
+<div class="wrap"><div class="two"><div class="card"><h2 class="t">Add hospital / blood bank</h2><form id="f">
+<label>Name</label><input name="name" required><div class="row"><div><label>City</label><input name="city" required></div><div><label>Phone</label><input name="phone"></div></div>
+<label>Address</label><input name="address"><br><button class="btn" style="width:100%">Add hospital</button></form></div>
+<div><h2 class="t">Registered hospitals</h2><div class="tw"><table><thead><tr><th>Name</th><th>City</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div></div></div>
+<script src="app.js"></script>
+<script>
+
+async function load(){const d=await api('admin/hospitals');
+tb.innerHTML=d.map(x=>`<tr><td>${esc(x.name)}<div class="mut">${esc(x.address||'')} ${esc(x.phone||'')}</div></td><td>${esc(x.city)}</td><td><span class="badge ${x.status}">${x.status}</span></td><td><button class="btn sm ghost" onclick="st(${x.hospital_id},'${x.status==='ACTIVE'?'INACTIVE':'ACTIVE'}')">${x.status==='ACTIVE'?'Deactivate':'Activate'}</button></td></tr>`).join('')}
+async function st(id,s){try{await api('admin/hospitals/status',{hospital_id:id,status:s});load()}catch(e){toast(e.message,false)}}
+f.onsubmit=async e=>{e.preventDefault();try{await api('admin/hospitals/add',Object.fromEntries(new FormData(f)));toast('Hospital added');f.reset();load()}catch(x){toast(x.message,false)}};
+boot('ADMIN').then(u=>u&&load());
+</script></body></html>

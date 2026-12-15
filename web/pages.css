@@ -6,3 +6,9 @@
 .empty{text-align:center;padding:50px;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;align-items:start}
 @media(max-width:850px){.two{grid-template-columns:1fr}}
+
+.step span{font-size:13px;font-weight:800;color:var(--red);letter-spacing:.1em}
+.tiles{margin-bottom:18px}
+.br{display:grid;grid-template-columns:44px 1fr 40px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.br div{background:#eef0f5;border-radius:99px;height:10px;overflow:hidden}.br i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red2));border-radius:99px}
+.br b{text-align:right}

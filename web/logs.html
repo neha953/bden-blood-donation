@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System Logs - BDEN Admin</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pages.css"></head><body><nav id="nav"></nav>
+<div class="wrap"><h2 class="t">System logs</h2><div class="bar"><div><label>Filter</label><input id="f" placeholder="Search action, user or details" oninput="draw()"></div></div>
+<div class="tw"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<script src="app.js"></script>
+<script>
+
+let L=[];
+function draw(){const t=f.value.toLowerCase();tb.innerHTML=L.filter(x=>((x.action||'')+(x.details||'')+(x.full_name||'')).toLowerCase().includes(t)).map(x=>`<tr><td>${esc(x.log_time)}</td><td>${esc(x.full_name||'System')}</td><td><span class="badge">${esc(x.action)}</span></td><td>${esc(x.details)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No log entries</td></tr>'}
+boot('ADMIN').then(async u=>{if(!u)return;L=await api('admin/logs');draw()});
+</script></body></html>

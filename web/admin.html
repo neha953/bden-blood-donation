@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Donor Management - BDEN Admin</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pages.css"></head><body><nav id="nav"></nav>
+<div class="wrap"><h2 class="t">Donor management</h2><div class="grid tiles" id="tl"></div>
+<div class="bar"><div><label>Search donors</label><input id="f" placeholder="Name, email, city or blood group" oninput="draw()"></div></div>
+<div class="tw"><table><thead><tr><th>Donor</th><th>Group</th><th>City / Phone</th><th>Last donation</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<script src="app.js"></script>
+<script>
+
+let D=[];
+function draw(){const t=f.value.toLowerCase();
+tb.innerHTML=D.filter(x=>(x.full_name+x.email+(x.city||'')+x.blood_group).toLowerCase().includes(t)).map(x=>`<tr><td>${esc(x.full_name)}<div class="mut">${esc(x.email)}</div></td><td><b>${esc(x.blood_group)}</b></td><td>${esc(x.city||'-')}<div class="mut">${esc(x.phone||'')}</div></td><td>${esc((x.last_donation_date||'-').slice(0,10))}</td><td><span class="badge ${x.verified?'yes':'PENDING'}">${x.verified?'Verified':'Pending'}</span> <span class="badge ${x.status}">${x.status}</span></td><td><button class="btn sm" onclick="ver(${x.donor_id},${x.verified?0:1})">${x.verified?'Unverify':'Verify'}</button> <button class="btn sm ghost" onclick="blk(${x.user_id},'${x.status==='ACTIVE'?'BLOCKED':'ACTIVE'}')">${x.status==='ACTIVE'?'Block':'Unblock'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No donors found</td></tr>'}
+async function load(){D=await api('admin/donors');draw();const t=(await api('admin/reports')).totals;
+tl.innerHTML=[['Users',t.total_users],['Donors',t.total_donors],['Requests',t.total_requests],['Donations',t.total_donations]].map(a=>`<div class="card"><div class="mut">${a[0]}</div><div class="big">${a[1]}</div></div>`).join('')}
+async function ver(id,v){try{await api('admin/donors/verify',{donor_id:id,verified:v});toast('Donor updated');load()}catch(e){toast(e.message,false)}}
+async function blk(id,s){try{await api('admin/users/status',{user_id:id,status:s});toast('Account '+s.toLowerCase());load()}catch(e){toast(e.message,false)}}
+boot('ADMIN').then(u=>u&&load());
+</script></body></html>
